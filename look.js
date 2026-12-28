@@ -3,6 +3,7 @@
 //
 // askEquiDiary and askNotice each make one request and give { status, text }, or null for no answer.
 const OK = 'EQUIDIARY_OK';
+const CLOSED = 'EQUIDIARY_CLOSED'; // on purpose, while something is repaired: one answer is enough to know it
 const TRIES = 2; // a single request lost on a phone is not an outage
 const AGAIN_MS = 2_000;
 // The Worker gives everyone the answer it last had for five seconds (HEALTH_KEPT_MS in
@@ -16,7 +17,7 @@ const STALE_MS = EVERY_MS + 5_000; // a verdict older than this is no longer one
 // it does not, so with news up the page says only what it knows.
 export const verdict = ({ state, news }) => (state === 'up' && news ? 'answers' : state);
 // An old notice may be out of date even offline. An empty file last time says nothing about today.
-export const newsMissing = ({ state, news, unread }) => unread && (!!news || state === 'up' || state === 'down');
+export const newsMissing = ({ state, news, unread }) => unread && (!!news || ['up', 'down', 'closed'].includes(state));
 
 export function looker({ askEquiDiary, askNotice, pause, now, draw }) {
   // news is null until this page has read the notice once, and '' where there is none
@@ -34,6 +35,7 @@ export function looker({ askEquiDiary, askNotice, pause, now, draw }) {
       const got = await askEquiDiary();
       if (!current()) return null;
       if (got && got.status === 200 && got.text.trim() === OK) return 'up';
+      if (got && got.text.startsWith(CLOSED)) return 'closed';
       // A readable failure on the last try proves the device is online, even if GitHub is unreachable.
       if (i === TRIES) return got ? 'down' : null;
       await pause(got ? KEPT_MS : AGAIN_MS);

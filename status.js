@@ -40,18 +40,21 @@ function sentence(tag, text) {
   return el;
 }
 
+function bullets(texts) {
+  const list = document.createElement('ul');
+  list.append(...texts.map((text) => sentence('li', text)));
+  return list;
+}
+
 const HELP = {
   checking: () => [],
   up: () => [sentence('p', word('upHelp'))],
   answers: () => [sentence('p', word('answersHelp'))],
   offline: () => [sentence('p', word('offlineHelp'))],
-  down: () => {
-    const list = document.createElement('ul');
-    list.append(...[word('downOpen'), word('downKept'), word('downFiles'), word('downBlank')].map((text) => sentence('li', text)));
-    return [list];
-  },
+  down: () => [bullets([word('downOpen'), word('downKept'), word('downFiles'), word('downBlank')])],
+  closed: () => [sentence('p', word('closedHelp')), bullets([word('downOpen'), word('downKept'), word('downFiles')])],
 };
-const MARK = { checking: '', up: '✓ ', answers: '', offline: '? ', down: '✕ ' };
+const MARK = { checking: '', up: '✓ ', answers: '', offline: '? ', down: '✕ ', closed: '✕ ' };
 
 // Each is redrawn only when what it says changes, or a screen reader would read it out every minute
 let drawn = '';
