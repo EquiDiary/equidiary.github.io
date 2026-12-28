@@ -1,3 +1,43 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>EquiDiary</title></head>
-<body><p>EquiDiary’s service status page will open here soon.</p></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://app.equidiary.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>EquiDiary · Service status</title>
+  <meta name="description" content="Is EquiDiary, the horse care journal, working right now? What to do while it is not, and news from us.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="status.css">
+  <script type="module" src="status.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icon.svg" alt="" width="40" height="40">
+    <h1>EquiDiary <span data-word="title">Service status</span></h1>
+  </header>
+  <main>
+    <!-- Above the verdict, which knows less than whoever wrote the news. What is read out as it changes
+         is the box around each, the news's own being hidden while there is none. -->
+    <div aria-live="polite">
+      <section id="news" class="card" hidden>
+        <h2 data-word="news">News from us</h2>
+        <p id="news-warning" hidden></p>
+        <p id="news-text" lang="en" hidden></p>
+      </section>
+    </div>
+    <section id="verdict" class="card" data-state="checking" aria-live="polite">
+      <h2 id="verdict-title">Checking…</h2>
+      <!-- What is left if a script does not arrive, or cannot run: shown after a few seconds, by status.css -->
+      <div id="verdict-help">
+        <p class="late">This page couldn’t check whether EquiDiary is working: it didn’t load completely, or this browser can’t run it. Reload it, or try another browser. If we have written any news, it is in <a href="notice.txt">this file</a>. Questions? Write to <a href="mailto:support@equidiary.com">support@equidiary.com</a>.</p>
+      </div>
+    </section>
+    <p class="again"><span id="checked"></span> <button type="button" id="again" data-word="again" data-scripted hidden>Check again</button></p>
+  </main>
+  <footer>
+    <p id="about"></p>
+    <label data-scripted hidden><span data-word="language">Language</span> <select id="language"></select></label>
+  </footer>
+</body>
+</html>
